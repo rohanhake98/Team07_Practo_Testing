@@ -37,17 +37,18 @@ Feature: Find Doctors on Practo
   @negative
   Scenario: TC_DoctorSearch_01_04 - Invalid city spelling Bengaluru does not suggest Bangalore
     Given I am on the Practo Find Doctors page as a guest
-    When I clear the location and enter "Bengaluru"
-    Then the location suggestions should NOT contain "Bangalore"
-    And the application should show no valid city match for "Bengaluru"
+    When I enter invalid location "Bengaluru"
+    Then the application should show no valid city match for "Bengaluru"
+    But the location suggestions should NOT contain "Bangalore"
 
   @negative
-  Scenario: TC_DoctorSearch_01_04 - Search with empty specialization
+  Scenario: TC_DoctorSearch_01_05 - Search with empty specialization
     Given I am on the Practo Find Doctors page as a guest
     When I select location as "Pune"
     And I leave the specialization field empty
     And I click the Search button
     Then an error message or validation alert should be displayed
+    But the browser should not navigate to search results
 
   @bdd @datatable
   Scenario: TC_FindDoc_02 - Doctor search using datasets via Cucumber DataTable
@@ -58,4 +59,3 @@ Feature: Find Doctors on Practo
       | Chennai   | Dentist        |
       | Mumbai    | Cardiologist   |
     Then each search should return relevant doctor results for its location and specialization
-

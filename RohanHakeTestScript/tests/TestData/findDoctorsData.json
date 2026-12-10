@@ -1,5 +1,6 @@
 {
   "staticSearch": {
+    "testCaseId": "TC_FindDoc_03",
     "location": "Pune",
     "specialization": "Dentist"
   },
@@ -11,13 +12,19 @@
     { "location": "Hyderabad", "specialization": "Neurologist" }
   ],
   "positiveSearch": {
+    "testCaseId": "TC_DoctorSearch_01_01",
     "location": "Pune",
     "specialization": "Dentist",
     "expectedHeader": "Dentists available in Pune"
   },
   "negativeCity": {
+    "testCaseId": "TC_DoctorSearch_01_04",
     "input": "Bengaluru",
     "excludedSuggestion": "Bangalore"
+  },
+  "negativeEmptySpecialization": {
+    "testCaseId": "TC_DoctorSearch_01_05",
+    "location": "Pune"
   },
   "bddDatasets": [
     { "location": "Hyderabad", "specialization": "Neurologist" },

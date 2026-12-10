@@ -1,17 +1,32 @@
 const { Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
-const { chromium } = require('@playwright/test');
+const {
+  createBrowserSession,
+  closeBrowserSession,
+} = require('../../tests/BaseLibrary/BrowserManager');
 const { attachPractoMock } = require('../../tests/Fixtures/practoMock');
 
-setDefaultTimeout(30 * 1000);
+// Live navigation and multi-row DataTable loops can exceed Cucumber's 5s default.
+setDefaultTimeout(60 * 1000);
 
-Before(async function () {
-  const headless = process.env.HEADLESS !== 'false';
-  this.browser = await chromium.launch({ headless });
-  this.context = await this.browser.newContext();
-  this.page = await this.context.newPage();
-  await attachPractoMock(this.page);
+Before(async function (scenario) {
+  const isLiveScenario = scenario.pickle.tags.some(
+    (tag) =>
+      tag.name === '@live' ||
+      tag.name === '@healthArticles' ||
+      tag.name === '@labTests'
+  );
+  const session = await createBrowserSession(
+    isLiveScenario ? { channel: 'chrome', headless: false } : {}
+  );
+  this.browser = session.browser;
+  this.context = session.context;
+  this.page = session.page;
+
+  if (!isLiveScenario) {
+    await attachPractoMock(this.page);
+  }
 });
 
 After(async function () {
-  await this.browser?.close();
+  await closeBrowserSession(this.browser);
 });

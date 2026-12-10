@@ -65,7 +65,7 @@ test.describe('Find Doctors on Practo', () => {
     const findDoctors = new FindDoctorsActions(page);
 
     await findDoctors.openFindDoctors();
-    await findDoctors.clearAndEnterLocation(input);
+    await findDoctors.enterLocationExpectingNoMatch(input);
 
     const suggestions = await findDoctors.getLocationSuggestions();
     const hasExcludedSuggestion = suggestions.some((city) =>
@@ -73,27 +73,21 @@ test.describe('Find Doctors on Practo', () => {
     );
     expect(hasExcludedSuggestion).toBe(false);
 
-    const noMatchVisible = await findDoctors.isNoCityMatchVisible(input);
-    expect(noMatchVisible).toBe(true);
+    await findDoctors.verifyNoValidCityMatch(input);
   });
 
-  test('@negative TC_DoctorSearch_01_04 - Search with empty specialization shows validation error', async ({
+  test('@negative TC_DoctorSearch_01_05 - Search with empty specialization shows validation error', async ({
     page,
   }) => {
+    const { location } = findDoctorsData.negativeEmptySpecialization;
     const findDoctors = new FindDoctorsActions(page);
 
     await findDoctors.openFindDoctors();
-    await findDoctors.selectLocation('Pune');
+    await findDoctors.selectLocation(location);
     await findDoctors.clearSpecialization();
 
     const dialogMessage = await findDoctors.clickSearchCapturingDialog();
-    if (dialogMessage) {
-      expect(dialogMessage.toLowerCase()).toContain('required');
-      return;
-    }
-
-    const errorVisible = await findDoctors.isValidationErrorVisible();
-    expect(errorVisible).toBe(true);
+    await findDoctors.verifyValidationAlertOrInlineError(dialogMessage);
   });
 
   test('@bdd @datatable TC_FindDoc_02 - Doctor search using multiple datasets', async ({
@@ -108,6 +102,8 @@ test.describe('Find Doctors on Practo', () => {
         await findDoctors.selectLocation(location);
         await findDoctors.searchSpecialization(specialization);
         await searchResults.verifyResultsHeader(location, specialization);
+        await searchResults.verifyAtLeastOneDoctorCard();
+        await searchResults.verifyDoctorCardMatches(specialization, location);
       });
     }
   });

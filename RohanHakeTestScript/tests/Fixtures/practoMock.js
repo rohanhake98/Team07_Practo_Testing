@@ -16,22 +16,54 @@ const KNOWN_SPECIALIZATIONS = [
 ];
 
 const DOCTOR_PROFILES = {
-  Dentist: { name: 'Dr. Sneha Kulkarni', experience: '11 years experience', fee: '₹500' },
-  Cardiologist: { name: 'Dr. Rohan Deshmukh', experience: '15 years experience', fee: '₹900' },
-  Dermatologist: { name: 'Dr. Ananya Nair', experience: '9 years experience', fee: '₹700' },
-  Pediatrician: { name: 'Dr. Vikram Mehta', experience: '14 years experience', fee: '₹650' },
-  Neurologist: { name: 'Dr. Kavita Rao', experience: '16 years experience', fee: '₹1000' },
+  Dentist: [
+    { name: 'Dr. Sneha Kulkarni', experience: '11 years experience', fee: '₹500' },
+    { name: 'Dr. Rahul Joshi', experience: '8 years experience', fee: '₹400' },
+  ],
+  Cardiologist: [
+    { name: 'Dr. Rohan Deshmukh', experience: '15 years experience', fee: '₹900' },
+    { name: 'Dr. Priya Iyer', experience: '12 years experience', fee: '₹800' },
+  ],
+  Dermatologist: [
+    { name: 'Dr. Ananya Nair', experience: '9 years experience', fee: '₹700' },
+    { name: 'Dr. Karan Kapoor', experience: '13 years experience', fee: '₹750' },
+  ],
+  Pediatrician: [
+    { name: 'Dr. Vikram Mehta', experience: '14 years experience', fee: '₹650' },
+    { name: 'Dr. Neha Verma', experience: '10 years experience', fee: '₹600' },
+  ],
+  Neurologist: [
+    { name: 'Dr. Kavita Rao', experience: '16 years experience', fee: '₹1000' },
+    { name: 'Dr. Arjun Menon', experience: '11 years experience', fee: '₹950' },
+  ],
 };
+
+const LOGO_PLACEHOLDER_SRC =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+
+function buildHeaderHtml() {
+  return `<header>
+    <a href="https://www.practo.com/" title="Practo Home">
+      <img src="${LOGO_PLACEHOLDER_SRC}" alt="Practo Logo" />
+    </a>
+    <nav>
+      <a href="https://www.practo.com/doctors">Find Doctors</a>
+    </nav>
+  </header>`;
+}
 
 function buildHomeHtml() {
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>Practo | Video Consultation with Doctors</title></head>
 <body>
-  <header>
-    <a href="https://www.practo.com/doctors">Find Doctors</a>
-  </header>
-  <main><h1>Your home for health</h1></main>
+  ${buildHeaderHtml()}
+  <main>
+    <h1>Your home for health</h1>
+    <a href="https://www.practo.com/doctors">
+      <img src="${LOGO_PLACEHOLDER_SRC}" alt="Find Doctors Near You" />
+    </a>
+  </main>
 </body>
 </html>`;
 }
@@ -41,12 +73,12 @@ function buildFindDoctorsHtml() {
 <html lang="en">
 <head><meta charset="UTF-8"><title>Find Doctors on Practo</title></head>
 <body>
-  <header>
-    <a href="https://www.practo.com/doctors">Find Doctors</a>
-  </header>
+  ${buildHeaderHtml()}
   <div id="c-omni-container">
     <div class="c-omni__wrapper--locality">
+      <label for="locality-input">Search location</label>
       <input
+        id="locality-input"
         data-qa-id="omni-searchbox-locality"
         placeholder="Search location"
         value="Bangalore"
@@ -56,7 +88,9 @@ function buildFindDoctorsHtml() {
     </div>
 
     <div class="c-omni__wrapper--keyword">
+      <label for="keyword-input">Specialization</label>
       <input
+        id="keyword-input"
         data-qa-id="omni-searchbox-keyword"
         placeholder="Search doctors, clinics, hospitals, etc."
         value=""
@@ -157,34 +191,38 @@ function buildFindDoctorsHtml() {
 }
 
 function buildResultsHtml(city, specialization) {
-  const doctor = DOCTOR_PROFILES[specialization] || {
-    name: 'Dr. Aarav Sharma',
-    experience: '10 years experience',
-    fee: '₹600',
-  };
+  const doctors = DOCTOR_PROFILES[specialization] || [
+    { name: 'Dr. Aarav Sharma', experience: '10 years experience', fee: '₹600' },
+  ];
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>${specialization}s in ${city} | Practo</title></head>
-<body>
-  <header>
-    <a href="https://www.practo.com/doctors">Find Doctors</a>
-  </header>
-  <main>
-    <h1>${specialization}s available in ${city}</h1>
+  const cardsHtml = doctors
+    .map(
+      (doctor) => `
     <div data-qa-id="doctor_card" class="doctor-card">
       <span class="doctor-name">${doctor.name}</span>
       <span class="doctor-specialization">${specialization}</span>
       <span class="doctor-experience">${doctor.experience}</span>
       <span class="doctor-location">${city}</span>
       <span class="doctor-fee">${doctor.fee} Consultation fee at clinic</span>
-    </div>
+    </div>`
+    )
+    .join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>${specialization}s in ${city} | Practo</title></head>
+<body>
+  ${buildHeaderHtml()}
+  <main data-testid="results-summary">
+    <h1>${specialization}s available in ${city}</h1>
+    ${cardsHtml}
   </main>
 </body>
 </html>`;
 }
 
 async function attachPractoMock(page) {
+  // Intercept Practo routes locally unless USE_MOCK=false so tests stay deterministic when Akamai WAF blocks automation.
   if (process.env.USE_MOCK === 'false') return;
 
   await page.route('https://www.practo.com/**', async (route) => {

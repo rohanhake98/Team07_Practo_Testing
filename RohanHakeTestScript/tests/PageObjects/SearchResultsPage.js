@@ -3,6 +3,7 @@ const { BasePage } = require('../BaseLibrary/BasePage');
 class SearchResultsPage extends BasePage {
   constructor(page) {
     super(page);
+    this.resultsSummary = page.getByTestId('results-summary');
     this.resultsHeader = page
       .locator('h1, h2')
       .filter({ hasText: /available in/i });

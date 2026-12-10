@@ -7,38 +7,44 @@ class SearchResultsActions {
   }
 
   async verifyResultsHeader(location, specialization) {
-    const headerText = await this.resultsPage.resultsHeader.textContent();
-    expect(headerText).toContain(location);
-    expect(headerText).toContain(specialization);
+    await expect(this.resultsPage.resultsSummary).toBeVisible();
+    await expect(this.resultsPage.resultsHeader).toContainText(location);
+    await expect(this.resultsPage.resultsHeader).toContainText(specialization);
   }
 
   async verifyExactHeader(expectedHeader) {
-    const headerText = await this.resultsPage.resultsHeader.textContent();
-    expect(headerText?.trim()).toContain(expectedHeader);
+    await expect(this.resultsPage.resultsHeader).toHaveText(expectedHeader);
   }
 
   async verifyAtLeastOneDoctorCard() {
+    await expect(this.resultsPage.doctorCards.first()).toBeVisible();
     const cardCount = await this.resultsPage.doctorCards.count();
     expect(cardCount).toBeGreaterThan(0);
   }
 
   async verifyDoctorCardDetails() {
-    const primaryCard = this.resultsPage.doctorCards.first();
-    await expect(
-      primaryCard.locator(this.resultsPage.doctorNameSelector)
-    ).toBeVisible();
-    await expect(
-      primaryCard.locator(this.resultsPage.doctorSpecializationSelector)
-    ).toBeVisible();
-    await expect(
-      primaryCard.locator(this.resultsPage.doctorExperienceSelector)
-    ).toBeVisible();
-    await expect(
-      primaryCard.locator(this.resultsPage.doctorLocationSelector)
-    ).toBeVisible();
-    await expect(
-      primaryCard.locator(this.resultsPage.doctorFeeSelector)
-    ).toBeVisible();
+    const cards = this.resultsPage.doctorCards;
+    await expect(cards.first()).toBeVisible();
+
+    const cardCount = await cards.count();
+    for (let index = 0; index < cardCount; index += 1) {
+      const card = cards.nth(index);
+      await expect(
+        card.locator(this.resultsPage.doctorNameSelector)
+      ).toBeVisible();
+      await expect(
+        card.locator(this.resultsPage.doctorSpecializationSelector)
+      ).toBeVisible();
+      await expect(
+        card.locator(this.resultsPage.doctorExperienceSelector)
+      ).toBeVisible();
+      await expect(
+        card.locator(this.resultsPage.doctorLocationSelector)
+      ).toBeVisible();
+      await expect(
+        card.locator(this.resultsPage.doctorFeeSelector)
+      ).toBeVisible();
+    }
   }
 
   async verifyDoctorCardMatches(specialization, location) {

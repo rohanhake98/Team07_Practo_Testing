@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 const { HomePage } = require('../PageObjects/HomePage');
 const { FindDoctorsPage } = require('../PageObjects/FindDoctorsPage');
 const { clickAndCaptureDialog } = require('../CommonMethods/BrowserActions');
@@ -10,21 +11,40 @@ class FindDoctorsActions {
   }
 
   async openFindDoctors() {
+    // Skip re-navigation when Cucumber Given/When steps already sit on /doctors.
     if (this.homePage.getCurrentUrl().endsWith('/doctors')) return;
 
     if (!this.homePage.getCurrentUrl().includes('practo.com')) {
       await this.homePage.navigateTo(this.homePage.practoUrl);
     }
+
     await this.homePage.findDoctorsLink.click();
+    await this.page.waitForURL(/\/doctors/);
+    await this.page.waitForLoadState('domcontentloaded');
     await this.findDoctorsPage.locationInput.waitFor({ state: 'visible' });
   }
 
-  async clearAndEnterLocation(location) {
-    const { locationInput, locationSuggestionTitles } = this.findDoctorsPage;
+  async typeLocation(location) {
+    const { locationInput } = this.findDoctorsPage;
     await locationInput.click();
     await locationInput.fill('');
-    await locationInput.pressSequentially(location, { delay: 40 });
-    await locationSuggestionTitles.first().waitFor({ timeout: 4000 }).catch(() => {});
+    await locationInput.pressSequentially(location, { delay: 60 });
+  }
+
+  async clearAndEnterLocation(location) {
+    await this.typeLocation(location);
+    await expect(
+      this.findDoctorsPage.locationSuggestionTitles.first()
+    ).toContainText(new RegExp(location.slice(0, 3), 'i'));
+  }
+
+  async enterLocationExpectingNoMatch(location) {
+    await this.typeLocation(location);
+    await expect(
+      this.findDoctorsPage.noCityMatchBanner
+        .or(this.findDoctorsPage.locationSuggestionTitles.first())
+        .first()
+    ).toBeVisible();
   }
 
   async selectLocationFromSuggestions(location) {
@@ -45,7 +65,7 @@ class FindDoctorsActions {
     await specializationInput.click();
     await specializationInput.fill('');
     await specializationInput.pressSequentially(specialization, { delay: 40 });
-    await specializationSuggestionTitles.first().waitFor({ timeout: 4000 }).catch(() => {});
+    await specializationSuggestionTitles.first().waitFor({ state: 'visible' });
   }
 
   async selectSpecializationFromSuggestions(specialization) {
@@ -73,18 +93,25 @@ class FindDoctorsActions {
     return this.findDoctorsPage.locationSuggestionTitles.allTextContents();
   }
 
-  async isNoCityMatchVisible(cityQuery) {
+  async verifyNoValidCityMatch(cityQuery) {
     const suggestions = await this.getLocationSuggestions();
     const hasExactMatch = suggestions.some(
       (city) => city.trim().toLowerCase() === cityQuery.trim().toLowerCase()
     );
-    if (!hasExactMatch) return true;
+    expect(hasExactMatch).toBe(false);
 
-    return this.findDoctorsPage.noCityMatchBanner.first().isVisible();
+    if (suggestions.length === 0) {
+      await expect(this.findDoctorsPage.noCityMatchBanner).toBeVisible();
+    }
   }
 
-  async isValidationErrorVisible() {
-    return this.findDoctorsPage.validationError.first().isVisible();
+  async verifyValidationAlertOrInlineError(dialogMessage) {
+    if (dialogMessage) {
+      expect(dialogMessage.toLowerCase()).toContain('required');
+      return;
+    }
+
+    await expect(this.findDoctorsPage.validationError.first()).toBeVisible();
   }
 }
 

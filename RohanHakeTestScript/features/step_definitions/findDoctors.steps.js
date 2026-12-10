@@ -31,6 +31,10 @@ When('I clear the location and enter {string}', async function (location) {
   await this.findDoctors.clearAndEnterLocation(location);
 });
 
+When('I enter invalid location {string}', async function (location) {
+  await this.findDoctors.enterLocationExpectingNoMatch(location);
+});
+
 When('I select {string} from the location suggestions', async function (location) {
   await this.findDoctors.selectLocationFromSuggestions(location);
 });
@@ -58,6 +62,7 @@ When('I click the Search button', async function () {
 When(
   'I perform doctor searches with the following datasets:',
   async function (dataTable) {
+    // Use hashes() instead of rowsHash() because the first row defines column headers.
     const searchDatasets = dataTable.hashes();
     this.verifiedDatasets = [];
 
@@ -66,6 +71,8 @@ When(
       await this.findDoctors.selectLocation(location);
       await this.findDoctors.searchSpecialization(specialization);
       await this.searchResults.verifyResultsHeader(location, specialization);
+      await this.searchResults.verifyAtLeastOneDoctorCard();
+      await this.searchResults.verifyDoctorCardMatches(specialization, location);
       this.verifiedDatasets.push({ location, specialization });
     }
 
@@ -120,19 +127,18 @@ Then(
 Then(
   'the application should show no valid city match for {string}',
   async function (cityQuery) {
-    const noMatchVisible = await this.findDoctors.isNoCityMatchVisible(cityQuery);
-    expect(noMatchVisible).toBe(true);
+    await this.findDoctors.verifyNoValidCityMatch(cityQuery);
   }
 );
 
 Then('an error message or validation alert should be displayed', async function () {
-  if (this.capturedDialogMessage) {
-    expect(this.capturedDialogMessage.toLowerCase()).toContain('required');
-    return;
-  }
+  await this.findDoctors.verifyValidationAlertOrInlineError(
+    this.capturedDialogMessage
+  );
+});
 
-  const errorVisible = await this.findDoctors.isValidationErrorVisible();
-  expect(errorVisible).toBe(true);
+Then('the browser should not navigate to search results', async function () {
+  expect(this.page.url()).not.toContain('/search/doctors');
 });
 
 Then(

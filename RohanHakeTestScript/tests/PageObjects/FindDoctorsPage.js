@@ -3,15 +3,16 @@ const { BasePage } = require('../BaseLibrary/BasePage');
 class FindDoctorsPage extends BasePage {
   constructor(page) {
     super(page);
-    this.locationInput = page.locator('input[data-qa-id="omni-searchbox-locality"]');
+    this.locationInput = page.getByPlaceholder('Search location');
+    this.locationFieldByLabel = page.getByLabel('Search location');
     this.locationSuggestions = page.locator(
       '.c-omni__wrapper--locality .c-omni-suggestion-item'
     );
     this.locationSuggestionTitles = page.locator(
       '.c-omni__wrapper--locality [data-qa-id="omni-suggestion-main"]'
     );
-    this.specializationInput = page.locator(
-      'input[data-qa-id="omni-searchbox-keyword"]'
+    this.specializationInput = page.getByPlaceholder(
+      'Search doctors, clinics, hospitals, etc.'
     );
     this.specializationSuggestions = page.locator(
       '.c-omni__wrapper--keyword .c-omni-suggestion-item'
@@ -19,11 +20,14 @@ class FindDoctorsPage extends BasePage {
     this.specializationSuggestionTitles = page.locator(
       '.c-omni__wrapper--keyword [data-qa-id="omni-suggestion-main"]'
     );
-    this.searchButton = page.getByRole('button', { name: 'Search' });
-    this.noCityMatchBanner = page.locator('[class*="no-results"], [class*="empty"]');
-    this.validationError = page.locator('[class*="error"], [role="alert"]');
+    this.searchButton = page.locator('#search-doctors-btn');
+    this.noCityMatchBanner = page.getByText('No matching city found');
+    this.validationError = page.locator(
+      "xpath=//div[@id='c-omni-container']//div[@role='alert']"
+    );
   }
 
+  // Build exact-match filters dynamically so parameterized and DataTable tests share one locator strategy.
   getLocationOption(location) {
     return this.locationSuggestions.filter({
       has: this.page.locator('[data-qa-id="omni-suggestion-main"]', {
