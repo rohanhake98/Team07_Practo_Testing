@@ -1,0 +1,18 @@
+{
+  "staticConcern": {
+    "testCaseId": "TC_Lab_02",
+    "concernName": "Fever",
+    "expectedPathFragment": "fever-checkup"
+  },
+  "parameterizedCities": ["Pune", "Mumbai", "Delhi"],
+  "dataDrivenCities": ["Bangalore", "Hyderabad", "Chennai"],
+  "invalidCity": {
+    "testCaseId": "TC_Lab_03_09",
+    "input": "XYZCity123"
+  },
+  "citySwitchCart": {
+    "fromCity": "Pune",
+    "emptyTargetCity": "Mumbai",
+    "addTestTargetCity": "Delhi"
+  }
+}
