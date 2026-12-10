@@ -1,0 +1,21 @@
+{
+  "city": "pune",
+  "labTestsUrl": "https://www.practo.com/tests?city=pune",
+  "staticTests": [
+    {
+      "testKey": "thyroid_profile",
+      "catalogTitle": "Thyroid Profile",
+      "expectedPrice": 420
+    },
+    {
+      "testKey": "complete_blood_count",
+      "catalogTitle": "Complete Blood Count",
+      "expectedPrice": 260
+    },
+    {
+      "testKey": "lipid_profile",
+      "catalogTitle": "Lipid Profile",
+      "expectedPrice": 620
+    }
+  ]
+}
