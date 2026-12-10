@@ -1,28 +1,34 @@
-Feature: TS_Lab_01 Lab Tests Guest Cart Management
-  Verify adding, pricing/totals, duplicate prevention, and removal for passing TS_Lab_01 cases in the Practo guest cart.
+@TS_Lab_01 @FunctionalTesting
+Feature: Lab Tests Guest Cart Management
 
-  Scenario: Add multiple distinct static tests, verify count and subtotal, and remove one item
-    Given the user is on the Practo Lab Tests page for Pune
-    And the guest cart initially has count 0
-    When the user adds the static tests "Thyroid Profile", "Complete Blood Count", and "Lipid Profile" verifying cart count progresses to 3
-    Then the guest cart should list all 3 added tests with names and prices matching the catalog
-    And the guest cart subtotal should equal the sum of test prices plus pickup charges
-    When the user removes "Thyroid Profile" from the guest cart
-    Then "Complete Blood Count" and "Lipid Profile" should remain in the guest cart with an updated total
+  @FunctionalTesting_Positive @GuestCart
+  Scenario: Add multiple lab tests, verify subtotal, and remove one test
+    Given user is on Practo Lab Tests page for Pune
+    And guest cart badge count is 0
+    When user adds "Thyroid Profile", "Complete Blood Count", and "Lipid Profile" to cart
+    Then cart badge count updates from 1 to 3
+    And cart shows all 3 tests with catalog names and prices
+    And cart total equals sum of test prices plus pickup charges
+    When user removes "Thyroid Profile" from cart
+    Then "Complete Blood Count" and "Lipid Profile" remain in cart with updated total
 
-  Scenario: Prevent duplicate test addition and block checkout when guest cart is empty
-    Given the user is on the Practo Lab Tests page for Pune
-    When the user runs negative guest cart validations for:
-      | testName        | expectedButtonAfterAdd | expectedEmptyCartText |
-      | Thyroid Profile | REMOVE                 | 0 Tests               |
-    Then duplicate test addition is prevented with no duplicate charge
-    And removing all items displays an empty cart with checkout unavailable
+  @FunctionalTesting_Negative @GuestCart
+  Scenario: Prevent duplicate test addition and block checkout on empty cart
+    Given user is on Practo Lab Tests page for Pune
+    When user adds test to guest cart:
+      | testName        | expectedButton | emptyCartText |
+      | Thyroid Profile | REMOVE         | 0 Tests       |
+    Then add button changes to "REMOVE" with no duplicate charge
+    When user removes all tests from guest cart
+    Then cart displays empty count
+    But checkout button remains disabled
 
-  Scenario Outline: Verify single-test cart identity and pricing from JSON dataset
-    Given the user is on the Practo Lab Tests page for Pune
-    When the user adds "<testKey>" from the JSON dataset to the guest cart
-    Then the guest cart item price and total should match the catalog pricing for "<testKey>"
-    And the guest cart item name should match the catalog test title for "<testKey>"
+  @FunctionalTesting_DataDriven @GuestCart
+  Scenario Outline: Verify single test name and price in guest cart
+    Given user is on Practo Lab Tests page for Pune
+    When user adds lab test "<testKey>" to guest cart
+    Then cart price and total match catalog for "<testKey>"
+    And cart name matches catalog title for "<testKey>"
 
     Examples:
       | testKey              |
